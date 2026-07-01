@@ -1,66 +1,134 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
 
-export default function Home() {
+import { api } from "@/lib/axios";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import React, { useState } from "react";
+import { showToast } from "../components/toast/toast";
+
+export default function Login() {
+  const router = useRouter();
+
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const onLogin = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    try {
+      setLoading(true);
+
+      const res = await api.post("/users/login", {
+        username,
+        password,
+      });
+
+      const user = res.data.data;
+
+      localStorage.setItem("user", JSON.stringify(user));
+
+      showToast(res.data.message, "success");
+      router.push("/dashboard");
+    } catch (error: any) {
+      showToast(
+        error?.response?.data?.message || "Terjadi kesalahan",
+        "danger",
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
+    <div
+      className="min-vh-100 d-flex justify-content-center align-items-center"
+      style={{
+        background: "linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)",
+      }}
+    >
+      <div
+        className="card border-0 shadow-lg"
+        style={{
+          width: "100%",
+          maxWidth: "430px",
+          borderRadius: "20px",
+        }}
+      >
+        <div className="card-body p-5">
+          <div className="text-center mb-4">
+            <div
+              className="mx-auto mb-3 d-flex justify-content-center align-items-center"
+              style={{
+                width: 70,
+                height: 70,
+                borderRadius: "50%",
+                background: "#1e3c72",
+                color: "white",
+                fontSize: "28px",
+              }}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
+              🚌
+            </div>
+
+            <h3 className="fw-bold mb-1">Selamat Datang</h3>
+            <p className="text-muted">Silakan login ke sistem pemesanan tiket bus</p>
+          </div>
+
+          <form onSubmit={onLogin}>
+            <div className="mb-3">
+              <label className="form-label fw-semibold">Username</label>
+
+              <input
+                type="text"
+                className="form-control py-2"
+                placeholder="Masukkan username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="mb-4">
+              <label className="form-label fw-semibold">Password</label>
+
+              <input
+                type="password"
+                className="form-control py-2"
+                placeholder="Masukkan password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn btn-primary w-100 py-2 fw-semibold"
+              style={{
+                borderRadius: "10px",
+              }}
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              {loading ? "Loading..." : "Masuk"}
+            </button>
+          </form>
+
+          <div className="text-center mt-4">
+            <small className="text-muted">Belum punya akun?</small>
+
+            <Link
+              href="/register"
+              className="btn btn-outline-primary w-100 mt-2 py-2"
+              style={{
+                borderRadius: "10px",
+              }}
+            >
+              Register
+            </Link>
+          </div>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </div>
     </div>
   );
 }
